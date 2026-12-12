@@ -21,10 +21,10 @@
   },
   "devDependencies": {
     "@happy-dom/global-registrator": "^21.0.4",
-    "@types/chrome": "^0.3.7",
+    "@types/chrome": "^0.3.10",
     "@types/webextension-polyfill": "^0.12.6",
     "happy-dom": "^21.0.4",
-    "playwright": "^1.65.0",
+    "playwright": "^1.66.0",
     "typescript": "^7.0.2",
     "vite": "npm:@voidzero-dev/vite-plus-core@8.4.2000",
     "vite-plugin-web-extension": "^4.5.1",
