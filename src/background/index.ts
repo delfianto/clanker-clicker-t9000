@@ -1,4 +1,5 @@
 import browser from "webextension-polyfill";
+import { modelId, originalImage } from "../civitai/gallery";
 import { crossOriginFetch } from "./fetcher";
 
 type CCFetchMessage = {
@@ -15,10 +16,43 @@ type CCCFBridgeMessage = {
   excluded: string[];
 };
 
-type CCMessage = CCFetchMessage | CCCFBridgeMessage;
+type CivitaiDownloadMessage = {
+  type: "CC_CIVITAI_DOWNLOAD";
+  model: string;
+  id: string;
+  url: string;
+};
+
+type CCMessage = CCFetchMessage | CCCFBridgeMessage | CivitaiDownloadMessage;
 
 browser.runtime.onMessage.addListener((msg: unknown, sender: browser.Runtime.MessageSender) => {
   const message = msg as CCMessage;
+
+  if (message.type === "CC_CIVITAI_DOWNLOAD") {
+    const model = sender.url && modelId(new URL(sender.url));
+    if (
+      !model ||
+      model !== message.model ||
+      sender.frameId !== 0 ||
+      typeof message.id !== "string" ||
+      !/^\d+$/.test(message.id) ||
+      typeof message.url !== "string"
+    )
+      return;
+    const image = originalImage(message.url);
+    if (!image) return;
+    return browser.downloads
+      .download({
+        url: image.url,
+        filename: `Civitai/${model}/${message.id}.${image.extension}`,
+        conflictAction: "uniquify",
+        saveAs: false,
+      })
+      .then(
+        () => true,
+        () => false,
+      );
+  }
 
   if (message.type === "CC_FETCH") {
     return crossOriginFetch(message.url, message.method, message.headers, message.body)

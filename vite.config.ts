@@ -1,6 +1,8 @@
 import { defineConfig } from "vite-plus";
 import webExtension from "vite-plugin-web-extension";
 
+import { CIVITAI_MATCHES } from "./src/civitai/gallery";
+
 type Browser = "chrome" | "firefox";
 
 const browser = (process.env["BROWSER"] ?? "chrome") as Browser;
@@ -43,7 +45,7 @@ function makeManifest(target: Browser): Record<string, unknown> {
     version: "1.0.0",
     description: "Bypass shortlinks automatically. Clean, private, no external server.",
     icons: { "48": "icons/icon-48.png", "96": "icons/icon-96.png" },
-    permissions: ["storage", "activeTab", "tabs", "scripting", "clipboardWrite"],
+    permissions: ["storage", "activeTab", "tabs", "scripting", "clipboardWrite", "downloads"],
     host_permissions: ["<all_urls>"],
     background: { service_worker: "src/background/index.ts", type: "module" },
     action: {
@@ -51,6 +53,12 @@ function makeManifest(target: Browser): Record<string, unknown> {
       default_icon: { "48": "icons/icon-48.png", "96": "icons/icon-96.png" },
     },
     content_scripts: [
+      {
+        matches: CIVITAI_MATCHES,
+        js: ["src/civitai/select.ts"],
+        run_at: "document_idle",
+        all_frames: false,
+      },
       {
         matches: ["<all_urls>"],
         exclude_matches: EXCLUDE_MATCHES,
